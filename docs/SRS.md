@@ -41,7 +41,7 @@ real hardware.
 | FR-1.2 | The user can enter a threshold for each ear at 250, 500, 1000, 2000, 3000, 4000, 6000 and 8000 Hz. |
 | FR-1.3 | Thresholds are whole numbers from -10 to 120 dB HL. Other input is marked as an error and not used. |
 | FR-1.4 | The audiogram chart has a logarithmic frequency axis, dB HL increasing downwards, red O markers for the right ear and blue X markers for the left. |
-| FR-1.5 | The app shows each ear's average at 500, 1000 and 2000 Hz and the matching category of hearing loss. |
+| FR-1.5 | The app shows each ear's average at 500, 1000 and 2000 Hz and the matching category of hearing loss. If the average is normal but a threshold is above 25 dB HL, it reports that loss instead of "Normal". |
 | FR-1.6 | The user can load example audiograms. |
 
 ### FR-2 Prescription

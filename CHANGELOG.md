@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Fixed: a high-frequency loss with a normal average was labelled "Normal".
+
 ## 1.0.0
 
 First release.

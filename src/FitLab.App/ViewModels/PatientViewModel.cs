@@ -73,7 +73,7 @@ public sealed partial class PatientViewModel : ObservableObject
     private static string Summarise(EarAudiogram audiogram)
     {
         var average = HearingLossGrade.PureToneAverage(audiogram);
-        return $"{HearingLossGrade.Describe(average)} (average {average:0} dB HL)";
+        return $"{HearingLossGrade.Describe(audiogram)} (average {average:0} dB HL)";
     }
 
     private void OnWorkspaceChanged(string? propertyName)

@@ -41,8 +41,20 @@ public class AudiogramTests
     [InlineData(70, "Moderately severe")]
     [InlineData(90, "Severe")]
     [InlineData(91, "Profound")]
-    public void Hearing_loss_is_graded_by_pure_tone_average(double average, string expected) =>
-        Assert.Equal(expected, HearingLossGrade.Describe(average));
+    public void Hearing_loss_is_graded_by_pure_tone_average(int threshold, string expected) =>
+        Assert.Equal(expected, HearingLossGrade.Describe(EarAudiogram.Flat(threshold)));
+
+    [Fact]
+    public void A_high_frequency_loss_is_not_called_normal_when_the_average_is() =>
+        Assert.Equal(
+            "High-frequency loss",
+            HearingLossGrade.Describe(new EarAudiogram([10, 15, 20, 30, 35, 40, 45, 50])));
+
+    [Fact]
+    public void A_low_frequency_loss_is_not_called_normal_when_the_average_is() =>
+        Assert.Equal(
+            "Loss at some frequencies",
+            HearingLossGrade.Describe(new EarAudiogram([40, 35, 10, 10, 10, 10, 10, 10])));
 
     [Fact]
     public void Pure_tone_average_uses_500_1000_and_2000_Hz() =>

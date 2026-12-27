@@ -15,4 +15,4 @@ to page 1.
 | 1:25 | Pause. Ctrl+5. Click **Connect**, **Drop next packet**, **Write settings**. | "Now I program the device over a simulated radio link, and I'll lose a packet on purpose." |
 | 1:35 | Point at the red line in the log. | "It timed out, waited and tried again. Then it read the settings back to check them." |
 | 1:45 | Ctrl+E. Save. The report opens in the browser. | "And a one-page report of the fitting." |
-| 1:55 | Show the test run or the CI badge. | "130 tests run on every push." |
+| 1:55 | Show the test run or the CI badge. | "132 tests run on every push." |
