@@ -39,6 +39,8 @@ Each note says what the feature is and where FitLab uses it.
   continues on the UI thread.
 - **`Task.Run`:** moves heavy work to another thread. See `ListeningRenderer`.
 - **`CancellationToken`:** a stop signal passed down through calls. The callee has to check it.
+- **Generic methods:** `RetryAsync<T>` retries any operation and returns its result. `Task` is not a `Task<T>`, so
+  operations without a result go through a small overload. See `RetryingHearingDevice`.
 - **Linked cancellation:** combines the user's cancel with a timeout. See `SimulatedHearingDevice`.
 - **Exception filters:** `catch (...) when (...)` only catches if the condition is true. See `RetryingHearingDevice`.
 - **`Lock`:** the lock type for the `lock` statement, like Java's `synchronized`. See `ClipSampleProvider`.

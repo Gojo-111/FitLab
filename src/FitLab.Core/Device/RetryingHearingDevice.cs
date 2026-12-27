@@ -16,12 +16,8 @@ public sealed class RetryingHearingDevice(IHearingDevice inner, RetryPolicy poli
     public Task ConnectAsync(CancellationToken cancellationToken = default) =>
         RetryAsync(inner.ConnectAsync, cancellationToken);
 
-    public async Task<HearingAidSettings> ReadSettingsAsync(CancellationToken cancellationToken = default)
-    {
-        var settings = HearingAidSettings.Default;
-        await RetryAsync(async token => settings = await inner.ReadSettingsAsync(token), cancellationToken);
-        return settings;
-    }
+    public Task<HearingAidSettings> ReadSettingsAsync(CancellationToken cancellationToken = default) =>
+        RetryAsync(inner.ReadSettingsAsync, cancellationToken);
 
     public Task WriteSettingsAsync(HearingAidSettings settings, CancellationToken cancellationToken = default) =>
         RetryAsync(token => inner.WriteSettingsAsync(settings, token), cancellationToken);
@@ -29,14 +25,22 @@ public sealed class RetryingHearingDevice(IHearingDevice inner, RetryPolicy poli
     public Task DisconnectAsync(CancellationToken cancellationToken = default) =>
         inner.DisconnectAsync(cancellationToken);
 
-    private async Task RetryAsync(Func<CancellationToken, Task> operation, CancellationToken cancellationToken)
+    private Task RetryAsync(Func<CancellationToken, Task> operation, CancellationToken cancellationToken) =>
+        RetryAsync(
+            async token =>
+            {
+                await operation(token);
+                return true;
+            },
+            cancellationToken);
+
+    private async Task<T> RetryAsync<T>(Func<CancellationToken, Task<T>> operation, CancellationToken cancellationToken)
     {
         for (var attempt = 1; ; attempt++)
         {
             try
             {
-                await operation(cancellationToken);
-                return;
+                return await operation(cancellationToken);
             }
             catch (DeviceCommunicationException exception) when (attempt < policy.MaxAttempts)
             {
