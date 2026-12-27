@@ -1,0 +1,6 @@
+<UserControl x:Class="FitLab.App.Controls.FrequencyChart"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:scottPlot="clr-namespace:ScottPlot.WPF;assembly=ScottPlot.WPF">
+  <scottPlot:WpfPlot x:Name="Chart" />
+</UserControl>

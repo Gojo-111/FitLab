@@ -1,0 +1,101 @@
+<UserControl x:Class="FitLab.App.Views.DeviceView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:controls="clr-namespace:FitLab.App.Controls"
+             xmlns:vm="clr-namespace:FitLab.App.ViewModels"
+             mc:Ignorable="d"
+             xmlns:device="clr-namespace:FitLab.Core.Device;assembly=FitLab.Core"
+             d:DataContext="{d:DesignInstance vm:DeviceViewModel}">
+  <Grid>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="400" />
+      <ColumnDefinition Width="*" />
+    </Grid.ColumnDefinitions>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+      <StackPanel>
+        <Border Style="{StaticResource Panel}">
+          <StackPanel>
+            <TextBlock Style="{StaticResource Heading}" Text="Hearing aids (simulated)" />
+            <StackPanel Orientation="Horizontal">
+              <Ellipse Width="10" Height="10" Margin="0,0,8,0" VerticalAlignment="Center">
+                <Ellipse.Style>
+                  <Style TargetType="Ellipse">
+                    <Setter Property="Fill" Value="#9AA5B1" />
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding IsConnected}" Value="True">
+                        <Setter Property="Fill" Value="#2E7D32" />
+                      </DataTrigger>
+                      <DataTrigger Binding="{Binding IsBusy}" Value="True">
+                        <Setter Property="Fill" Value="#EF6C00" />
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </Ellipse.Style>
+              </Ellipse>
+              <TextBlock Text="{Binding ConnectionStatus}" FontWeight="SemiBold" AutomationProperties.AutomationId="ConnectionStatus" />
+            </StackPanel>
+            <TextBlock Style="{StaticResource Hint}" Text="{Binding SyncStatus}" Margin="18,2,0,12" />
+            <WrapPanel>
+              <Button Content="Connect" Command="{Binding ConnectCommand}" Margin="0,0,6,6" />
+              <Button Content="Write settings" Command="{Binding WriteCommand}" Margin="0,0,6,6" />
+              <Button Content="Read settings" Command="{Binding ReadCommand}" Margin="0,0,6,6" />
+              <Button Content="Disconnect" Command="{Binding DisconnectCommand}" Margin="0,0,6,6" />
+              <Button Content="Cancel" Command="{Binding CancelCommand}" Margin="0,0,6,6" />
+            </WrapPanel>
+            <TextBlock Style="{StaticResource Hint}" Text="Reading replaces this fitting's settings with the ones stored in the hearing aids." />
+          </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource Panel}">
+          <StackPanel>
+            <TextBlock Style="{StaticResource Heading}" Text="Radio link problems" />
+            <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding DropPercent, StringFormat=Lost packets: {0:0}%}" />
+            <Slider Value="{Binding DropPercent}" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True"
+                    AutomationProperties.Name="Lost packets" />
+            <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding CorruptionPercent, StringFormat=Corrupted packets: {0:0}%}" />
+            <Slider Value="{Binding CorruptionPercent}" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True"
+                    AutomationProperties.Name="Corrupted packets" />
+            <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding MaxLatencyMs, StringFormat=Longest delay: {0:0} ms}" />
+            <Slider Value="{Binding MaxLatencyMs}" Minimum="50" Maximum="1000" TickFrequency="50" IsSnapToTickEnabled="True"
+                    AutomationProperties.Name="Longest delay" />
+            <WrapPanel Margin="0,12,0,0">
+              <Button Content="Drop next packet" Command="{Binding InjectFaultCommand}"
+                      CommandParameter="{x:Static device:LinkFault.Dropped}" Margin="0,0,6,6" />
+              <Button Content="Corrupt next packet" Command="{Binding InjectFaultCommand}"
+                      CommandParameter="{x:Static device:LinkFault.Corrupted}" Margin="0,0,6,6" />
+            </WrapPanel>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+
+    <Border Grid.Column="1" Style="{StaticResource Panel}">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Style="{StaticResource Heading}" Text="Communication log (newest first)" />
+        <ListBox ItemsSource="{Binding LogEntries}" BorderThickness="0" Background="Transparent" AutomationProperties.Name="Communication log">
+          <ListBox.ItemTemplate>
+            <DataTemplate>
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Text="{Binding Time, StringFormat=HH:mm:ss.fff}" Foreground="{StaticResource MutedBrush}" Margin="0,0,12,0" />
+                <TextBlock Text="{Binding Message}">
+                  <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsWarning}" Value="True">
+                          <Setter Property="Foreground" Value="{StaticResource ErrorBrush}" />
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </TextBlock.Style>
+                </TextBlock>
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+    </Border>
+  </Grid>
+</UserControl>

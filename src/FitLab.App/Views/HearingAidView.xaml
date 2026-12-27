@@ -1,0 +1,99 @@
+<UserControl x:Class="FitLab.App.Views.HearingAidView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:controls="clr-namespace:FitLab.App.Controls"
+             xmlns:vm="clr-namespace:FitLab.App.ViewModels"
+             mc:Ignorable="d"
+             xmlns:aid="clr-namespace:FitLab.Core.HearingAid;assembly=FitLab.Core"
+             d:DataContext="{d:DesignInstance vm:HearingAidViewModel}">
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="*" MinHeight="220" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+
+    <Border Style="{StaticResource Panel}">
+      <DockPanel>
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+            <RadioButton Content="Right ear" IsChecked="{Binding IsRightSelected}" GroupName="Ear"
+                         Foreground="{StaticResource RightEarBrush}" Margin="0,0,12,0" />
+            <RadioButton Content="Left ear" IsChecked="{Binding IsLeftSelected}" GroupName="Ear"
+                         Foreground="{StaticResource LeftEarBrush}" Margin="0,0,12,0" />
+            <Button Content="Copy to other ear" Command="{Binding CopyToOtherEarCommand}" />
+          </StackPanel>
+          <TextBlock Style="{StaticResource Heading}" Text="Hearing aid response" VerticalAlignment="Center" />
+        </DockPanel>
+        <controls:FrequencyChart Series="{Binding ResponseSeries}" Top="60" Bottom="-20" ValueLabel="Gain (dB)" />
+      </DockPanel>
+    </Border>
+
+    <Border Grid.Row="1" Style="{StaticResource Panel}">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="130" />
+        </Grid.ColumnDefinitions>
+        <ItemsControl ItemsSource="{Binding Bands}" Focusable="False">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <UniformGrid Rows="1" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <StackPanel Margin="0,0,14,0">
+                <TextBlock Text="{Binding FrequencyHz, StringFormat={}{0} Hz}" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                <TextBlock Text="{Binding GainDb, StringFormat={}{0:0.0} dB}" HorizontalAlignment="Center" />
+                <Slider Orientation="Vertical" Height="96" HorizontalAlignment="Center" Value="{Binding GainDb}"
+                        Minimum="{Binding Source={x:Static aid:BandSettings.GainRange}, Path=Min, Mode=OneTime}"
+                        Maximum="{Binding Source={x:Static aid:BandSettings.GainRange}, Path=Max, Mode=OneTime}"
+                        SmallChange="{Binding Source={x:Static aid:BandSettings.GainRange}, Path=Step, Mode=OneTime}"
+                        AutomationProperties.Name="{Binding FrequencyHz, StringFormat=Gain {0} Hz}" />
+                <TextBlock Style="{StaticResource Hint}" Text="{Binding TargetGainDb, StringFormat=Target {0:0.0}}" HorizontalAlignment="Center" />
+                <TextBlock Style="{StaticResource Hint}" Text="{Binding CompressionThresholdDbSpl, StringFormat=Threshold {0:0} dB}" />
+                <Slider Value="{Binding CompressionThresholdDbSpl}"
+                        Minimum="{Binding Source={x:Static aid:BandSettings.ThresholdRange}, Path=Min, Mode=OneTime}"
+                        Maximum="{Binding Source={x:Static aid:BandSettings.ThresholdRange}, Path=Max, Mode=OneTime}"
+                        SmallChange="{Binding Source={x:Static aid:BandSettings.ThresholdRange}, Path=Step, Mode=OneTime}"
+                        AutomationProperties.Name="{Binding FrequencyHz, StringFormat=Compression threshold {0} Hz}" />
+                <TextBlock Style="{StaticResource Hint}" Text="{Binding CompressionRatio, StringFormat=Ratio {0:0.0}:1}" />
+                <Slider Value="{Binding CompressionRatio}"
+                        Minimum="{Binding Source={x:Static aid:BandSettings.RatioRange}, Path=Min, Mode=OneTime}"
+                        Maximum="{Binding Source={x:Static aid:BandSettings.RatioRange}, Path=Max, Mode=OneTime}"
+                        SmallChange="{Binding Source={x:Static aid:BandSettings.RatioRange}, Path=Step, Mode=OneTime}"
+                        AutomationProperties.Name="{Binding FrequencyHz, StringFormat=Compression ratio {0} Hz}" />
+                <TextBlock Style="{StaticResource Hint}" Text="{Binding AttackMs, StringFormat=Attack {0:0} ms}" />
+                <Slider Value="{Binding AttackMs}"
+                        Minimum="{Binding Source={x:Static aid:BandSettings.AttackRange}, Path=Min, Mode=OneTime}"
+                        Maximum="{Binding Source={x:Static aid:BandSettings.AttackRange}, Path=Max, Mode=OneTime}"
+                        SmallChange="{Binding Source={x:Static aid:BandSettings.AttackRange}, Path=Step, Mode=OneTime}"
+                        AutomationProperties.Name="{Binding FrequencyHz, StringFormat=Attack {0} Hz}" />
+                <TextBlock Style="{StaticResource Hint}" Text="{Binding ReleaseMs, StringFormat=Release {0:0} ms}" />
+                <Slider Value="{Binding ReleaseMs}"
+                        Minimum="{Binding Source={x:Static aid:BandSettings.ReleaseRange}, Path=Min, Mode=OneTime}"
+                        Maximum="{Binding Source={x:Static aid:BandSettings.ReleaseRange}, Path=Max, Mode=OneTime}"
+                        SmallChange="{Binding Source={x:Static aid:BandSettings.ReleaseRange}, Path=Step, Mode=OneTime}"
+                        AutomationProperties.Name="{Binding FrequencyHz, StringFormat=Release {0} Hz}" />
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <StackPanel Grid.Column="1">
+          <TextBlock Text="Max output" FontWeight="SemiBold" HorizontalAlignment="Center" />
+          <TextBlock Text="{Binding MaxOutputDbSpl, StringFormat={}{0:0} dB SPL}" HorizontalAlignment="Center" />
+          <Slider Orientation="Vertical" Height="96" HorizontalAlignment="Center" Value="{Binding MaxOutputDbSpl}"
+                  Minimum="{Binding Source={x:Static aid:EarSettings.MaxOutputRange}, Path=Min, Mode=OneTime}"
+                  Maximum="{Binding Source={x:Static aid:EarSettings.MaxOutputRange}, Path=Max, Mode=OneTime}"
+                  SmallChange="{Binding Source={x:Static aid:EarSettings.MaxOutputRange}, Path=Step, Mode=OneTime}"
+                  AutomationProperties.Name="Maximum output" />
+          <TextBlock Style="{StaticResource Hint}" Margin="0,12,0,0"
+                     Text="The limiter never lets this ear's output go above this level." />
+        </StackPanel>
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>
